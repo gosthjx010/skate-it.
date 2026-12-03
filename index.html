@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d9b985">
+<link rel="manifest" href="manifest.json">
+<title>Skate-It! Android</title>
+<style>
+:root{--sand:#d9b985;--cream:#f5e8c9;--brown:#59432f;--dark:#29221d;--red:#b53b32;--green:#58744c}
+*{box-sizing:border-box}body{margin:0;background:#332a22;color:var(--dark);font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center;min-height:100vh;padding:12px}
+.phone{width:min(100%,440px);min-height:calc(100vh - 24px);background:var(--sand);border:5px solid #171411;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 35px #0008}
+.top{display:flex;justify-content:space-between;align-items:center;padding:13px 15px 8px;background:#c9a979;border-bottom:3px solid var(--brown)}
+.logo{font-weight:1000;letter-spacing:2px;font-size:20px;color:#f8ebcd;text-shadow:2px 2px #59432f,-1px -1px #59432f}
+.version{font-size:10px;font-weight:900;letter-spacing:1px;color:#59432f}
+main{padding:15px;flex:1;display:flex;flex-direction:column;gap:12px}
+.hero{background:var(--cream);border:3px solid var(--brown);box-shadow:4px 4px 0 #806342;padding:13px;text-align:center}
+.hero h1{font-size:19px;letter-spacing:1px;margin:0 0 7px;color:var(--brown)}
+.hero p{font-size:12px;line-height:1.4;margin:0}
+.avatarrow{display:flex;gap:10px;align-items:center}.avatar{width:78px;height:78px;border:3px solid var(--brown);background:#9c815a;display:grid;place-items:center;font-size:38px;flex:none}
+.profile{flex:1;background:var(--cream);border:2px solid var(--brown);padding:9px;text-align:left}.profile b{display:block;font-size:13px}.profile small{font-size:10px}
+.panel{background:var(--cream);border:3px solid var(--brown);padding:12px;box-shadow:3px 3px 0 #806342}
+.panel h2{font-size:14px;margin:0 0 8px;letter-spacing:1px;text-transform:uppercase;color:var(--brown)}
+.big{font-size:30px;font-weight:1000;text-align:center;min-height:40px;margin:8px 0;color:var(--red);text-transform:uppercase;letter-spacing:1px}
+.sub{text-align:center;font-size:11px;min-height:28px}
+button,select{border:3px solid var(--brown);background:#e7d2a9;color:var(--dark);font-weight:1000;padding:12px 9px;font-size:12px;letter-spacing:.3px;box-shadow:3px 3px 0 var(--brown);cursor:pointer}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--brown)}
+.primary{background:#d9e0a4;color:#27321f;width:100%;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{width:100%}
+.meter{height:13px;background:#c8b18b;border:2px solid var(--brown);margin-top:8px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:var(--green);transition:width .12s}
+.note{font-size:10px;line-height:1.4;text-align:center;color:#584630}.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#b99a6b;border-top:3px solid #75583b}
+.tabs button{border:0;border-right:1px solid #8b6c47;box-shadow:none;background:transparent;padding:13px 4px;font-size:10px}.tabs button.active{background:#e9d7b3}
+.hidden{display:none!important}.result{font-size:11px;text-align:center;font-weight:900;color:var(--green);min-height:15px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:9px}.settings label{font-size:10px;font-weight:900;display:block;margin-bottom:5px;color:var(--brown)}
+select{width:100%;font-size:12px;padding:10px}
+.tricklist{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:190px;overflow:auto}.tricklist button{font-size:10px;padding:9px 5px}
+@media(min-height:750px){main{gap:15px;padding:18px}}
+
+.skate-stage{height:150px;position:relative;overflow:hidden;background:linear-gradient(#b7c5a0 0 68%,#8d9b72 68%);border:3px solid var(--brown);margin:8px 0 12px;display:flex;align-items:center;justify-content:center}
+.skater{position:absolute;z-index:2;top:22px;font-size:48px;filter:drop-shadow(2px 3px 0 #59432f);animation:skaterBob 1.2s ease-in-out infinite}
+.board{position:absolute;z-index:3;top:91px;width:112px;height:13px;border-radius:9px;background:#9b4934;border:3px solid #3d2a20;box-shadow:0 5px 0 #59432f;transform-origin:center;display:flex;justify-content:space-around;align-items:center}
+.board:before,.board:after{content:"";position:absolute;bottom:-9px;width:12px;height:12px;border-radius:50%;background:#29221d;border:2px solid #e8d5ae}
+.board:before{left:12px}.board:after{right:12px}.board span{width:25px;height:3px;background:#e8d5ae}
+.stage-shadow{position:absolute;bottom:21px;width:125px;height:8px;border-radius:50%;background:#34352a55}
+.stage-label{position:absolute;right:8px;top:7px;font-size:10px;font-weight:1000;letter-spacing:1px;color:#59432f}
+.skate-stage.flip .board{animation:boardFlip .85s ease-in-out}
+.skate-stage.land .board{animation:boardLand .55s ease-out}
+.skate-stage.fail .board{animation:boardFail .8s ease-in forwards}
+.skate-stage.fail .skater{animation:skaterFail .8s ease-in forwards}
+@keyframes boardFlip{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-42px) rotate(180deg)}70%{transform:translateY(-18px) rotate(330deg)}100%{transform:translateY(0) rotate(360deg)}}
+@keyframes boardLand{0%{transform:translateY(-28px) rotate(-12deg)}65%{transform:translateY(5px) rotate(5deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes boardFail{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-38px) rotate(160deg)}100%{transform:translate(65px,42px) rotate(420deg)}}
+@keyframes skaterBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes skaterFail{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(12px) rotate(20deg)}100%{transform:translate(42px,35px) rotate(75deg)}}
+@media(display-mode:standalone){body{padding:0}.phone{width:100%;min-height:100vh;border-radius:0;border:0}}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="phone">
+ <header class="top"><div class="logo">SKATE-IT!</div><div style="display:flex;align-items:center;gap:7px"><button id="langBtn" style="padding:6px 8px;font-size:10px;box-shadow:none">ES / EN</button><div class="version">ANDROID FAN EDITION · 1.2</div></div></header>
+ <main>
+  <section id="home">
+   <div class="hero"><h1 data-i="welcome">¿LISTO PARA PATINAR?</h1><p data-i="intro">Practica trucos, supera retos y juega con tus amigos.</p></div>
+   <div class="avatarrow"><div class="avatar">🛹</div><div class="profile"><b data-i="skater">PATINADOR</b><small><span data-i="session">SESIÓN: LIBRE</span><br><span data-i="landed">TRUCOS LOGRADOS</span>: <span id="landed">0</span><br><span data-i="stance">POSTURA</span>: <span id="stanceHome">REGULAR</span></small></div></div>
+   <div class="panel"><h2 data-i="chooseMode">ELIGE UN MODO</h2><div class="grid">
+    <button onclick="show('play')" data-i="flipMode">SORTEAR TRUCO</button><button onclick="show('set')" data-i="setMode">ELEGIR TRUCO</button>
+    <button onclick="show('local')" data-i="localMode">JUEGO LOCAL</button><button onclick="show('index')" data-i="statsMode">ESTADÍSTICAS</button>
+   </div></div>
+   <div class="panel"><h2 data-i="stanceTitle">TU POSTURA</h2><div class="settings">
+    <div><label data-i="stanceLabel" for="stanceSelect">Posición de los pies</label><select id="stanceSelect"><option value="regular">Regular</option><option value="goofy">Goofy</option></select></div>
+    <div><label data-i="languageLabel">Idioma / Language</label><button id="langBtn2" class="wide">ESPAÑOL</button></div>
+   </div><p class="note" data-i="stanceHelp">Regular: pie izquierdo delante. Goofy: pie derecho delante. Cambia la postura cuando quieras.</p></div>
+   <p class="note" data-i="safety">Prototipo inspirado en el video. Practica los gestos con el teléfono sujeto; no lo lances.</p>
+  </section>
+
+  <section id="play" class="hidden">
+   <div class="hero"><h1 data-i="playTitle">SORTEAR UN TRUCO</h1><p data-i="playIntro">Elige un reto o practica un gesto controlado con el teléfono sujeto.</p></div>
+   <div class="panel"><h2 data-i="motion">DETECTOR DE MOVIMIENTO</h2>
+    <div class="skate-stage" id="skateStage" aria-label="Animación de tabla de skate"><div class="skater">🧢</div><div class="board" id="board"><span></span></div><div class="stage-shadow"></div><div class="stage-label" id="stageLabel">READY</div></div>
+    <div class="big" id="trick">¿LISTO?</div><div class="sub" id="explain">Activa los sensores o elige un truco para practicar.</div><div class="meter"><span id="meterbar"></span></div><div class="result" id="sensorstatus">Sensores sin activar</div><button class="primary" id="sensorBtn" data-i="activate">ACTIVAR SENSOR</button>
+    <div class="grid"><button onclick="simulateLand()" data-i="land">ATERRIZAR TRUCO</button><button onclick="simulateFail()" data-i="fail">SIMULAR FALLO</button></div>
+   </div>
+   <div class="grid"><button onclick="manualTrick('Kickflip')" >KICKFLIP</button><button onclick="manualTrick('Heelflip')">HEELFLIP</button><button onclick="manualTrick('Varial Kickflip')">VARIAL FLIP</button><button onclick="manualTrick('Tre Flip')">TRE FLIP</button></div>
+   <button class="wide" onclick="randomTrick()" data-i="random">TRUCO ALEATORIO</button><button class="wide" onclick="resetGame()" data-i="reset">REINICIAR SESIÓN</button>
+   <p class="note" data-i="sensorNote">La detección es experimental. Mantén el teléfono sujeto con ambas manos y realiza solo movimientos suaves, sin lanzarlo.</p>
+  </section>
+
+  <section id="set" class="hidden">
+   <div class="hero"><h1 data-i="setTitle">ELIGE TU TRUCO</h1><p data-i="setIntro">Selecciona uno de la lista para practicarlo.</p></div>
+   <div class="panel"><h2 data-i="allTricks">CATÁLOGO DE TRUCOS</h2><div id="trickList" class="tricklist"></div></div>
+   <div class="big" id="setResult">TU TRUCO</div><button class="primary" onclick="show('play')" data-i="goPractice">IR A PRACTICAR</button>
+  </section>
+
+  <section id="local" class="hidden">
+   <div class="hero"><h1 data-i="localTitle">JUEGO LOCAL</h1><p data-i="localIntro">Jueguen por turnos en el mismo dispositivo.</p></div>
+   <div class="panel"><h2 data-i="players">JUGADORES</h2><div class="grid"><div><b>PLAYER 1</b><div id="p1">0 puntos</div></div><div><b>PLAYER 2</b><div id="p2">0 puntos</div></div></div><p class="note" id="turn">Turno: jugador 1</p><button class="primary" onclick="localPoint()" data-i="point">SUMAR TRUCO +1</button></div>
+  </section>
+
+  <section id="index" class="hidden">
+   <div class="hero"><h1 data-i="statsTitle">ESTADÍSTICAS</h1><p data-i="statsIntro">Tu progreso en esta sesión.</p></div>
+   <div class="panel"><h2 data-i="sessionStats">RESUMEN DE SESIÓN</h2><p><span data-i="tricksLanded">Trucos logrados</span>: <b id="stats">0</b></p><p><span data-i="streakLabel">Racha actual</span>: <b id="streak">0</b></p><button class="wide" onclick="resetGame()" data-i="reset">REINICIAR SESIÓN</button></div>
+  </section>
+ </main>
+ <nav class="tabs"><button class="active" data-page="home" onclick="show('home')" data-i="home">INICIO</button><button data-page="play" onclick="show('play')" data-i="play">JUGAR</button><button data-page="index" onclick="show('index')" data-i="statsMode">ESTADÍSTICAS</button></nav>
+</div>
+<script>
+const translations={
+ es:{welcome:"¿LISTO PARA PATINAR?",intro:"Practica trucos, supera retos y juega con tus amigos.",skater:"PATINADOR",session:"SESIÓN: LIBRE",landed:"TRUCOS LOGRADOS",stance:"POSTURA",chooseMode:"ELIGE UN MODO",flipMode:"SORTEAR TRUCO",setMode:"ELEGIR TRUCO",localMode:"JUEGO LOCAL",statsMode:"ESTADÍSTICAS",stanceTitle:"TU POSTURA",stanceLabel:"Posición de los pies",languageLabel:"Idioma / Language",stanceHelp:"Regular: pie izquierdo delante. Goofy: pie derecho delante. Cambia la postura cuando quieras.",safety:"Prototipo inspirado en el video. Practica los gestos con el teléfono sujeto; no lo lances.",playTitle:"SORTEAR UN TRUCO",playIntro:"Elige un reto o practica un gesto controlado con el teléfono sujeto.",motion:"DETECTOR DE MOVIMIENTO",land:"ATERRIZAR TRUCO",fail:"SIMULAR FALLO",activate:"ACTIVAR SENSOR",random:"TRUCO ALEATORIO",reset:"REINICIAR SESIÓN",sensorNote:"La detección es experimental y no identifica todos los trucos con precisión. Mantén el teléfono sujeto y el espacio despejado.",setTitle:"ELIGE TU TRUCO",setIntro:"Selecciona uno de la lista para practicarlo.",allTricks:"CATÁLOGO DE TRUCOS",goPractice:"IR A PRACTICAR",localTitle:"JUEGO LOCAL",localIntro:"Jueguen por turnos en el mismo dispositivo.",players:"JUGADORES",point:"SUMAR TRUCO +1",statsTitle:"ESTADÍSTICAS",statsIntro:"Tu progreso en esta sesión.",sessionStats:"RESUMEN DE SESIÓN",tricksLanded:"Trucos logrados",streakLabel:"Racha actual",home:"INICIO",play:"JUGAR"},
+ en:{welcome:"READY TO SKATE?",intro:"Practice tricks, beat challenges and play with friends.",skater:"SKATER",session:"SESSION: FREE SKATE",landed:"TRICKS LANDED",stance:"STANCE",chooseMode:"CHOOSE A MODE",flipMode:"FLIP FOR A TRICK",setMode:"SET A TRICK",localMode:"LOCAL PLAY",statsMode:"STATS",stanceTitle:"YOUR STANCE",stanceLabel:"Foot position",languageLabel:"Language / Idioma",stanceHelp:"Regular: left foot forward. Goofy: right foot forward. Change your stance anytime.",safety:"Prototype inspired by the video. Practice gestures while holding your phone; do not throw it.",playTitle:"FLIP FOR A TRICK",playIntro:"Choose a challenge or practice a controlled gesture while holding your phone.",motion:"MOTION DETECTOR",land:"LAND TRICK",fail:"SIMULATE FAIL",activate:"ACTIVATE SENSOR",random:"RANDOM TRICK",reset:"RESET SESSION",sensorNote:"Motion detection is experimental and cannot identify every trick accurately. Keep your phone secured and the area clear.",setTitle:"SET A TRICK",setIntro:"Choose one from the list to practice.",allTricks:"TRICK CATALOG",goPractice:"GO TO PRACTICE",localTitle:"LOCAL PLAY",localIntro:"Take turns on the same device.",players:"PLAYERS",point:"LAND A TRICK +1",statsTitle:"STATS",statsIntro:"Your progress this session.",sessionStats:"SESSION SUMMARY",tricksLanded:"Tricks landed",streakLabel:"Current streak",home:"HOME",play:"PLAY"}
+};
+let lang="es",landed=0,streak=0,p1=0,p2=0,player=1,lastAngles=null,rotation=0,lastTime=0,gestureStart=0,armed=false,failTimer=null;
+const tricks=["Ollie","Nollie","Fakie Ollie","Switch Ollie","Kickflip","Heelflip","Fakie Kickflip","Nollie Kickflip","Pop Shuvit","Shuvit","Frontside 180","Backside 180","Varial Kickflip","Varial Heelflip","Tre Flip","Laser Flip","Hardflip","Inward Heelflip","Impossible","Bigspin","360 Shuvit","50-50 Grind","Boardslide","Nosegrind","Manual","Nose Manual"];
+const $=id=>document.getElementById(id);
+function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
+function setLang(next){lang=next;document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(el=>{const key=el.dataset.i;if(translations[lang][key])el.textContent=translations[lang][key]});$('langBtn2').textContent=lang==='es'?'ESPAÑOL':'ENGLISH';$('langBtn').textContent=lang==='es'?'ES / EN':'EN / ES';}
+function toggleLang(){setLang(lang==='es'?'en':'es')}
+$('langBtn').onclick=toggleLang;$('langBtn2').onclick=toggleLang;
+function updateStance(){const val=$('stanceSelect').value;$('stanceHome').textContent=val.toUpperCase()}
+$('stanceSelect').addEventListener('change',updateStance);
+function updateStats(){$('landed').textContent=landed;$('stats').textContent=landed;$('streak').textContent=streak}
+function animateStage(kind,label){const stage=$('skateStage');stage.classList.remove('flip','land','fail');void stage.offsetWidth;stage.classList.add(kind);$('stageLabel').textContent=label;window.setTimeout(()=>stage.classList.remove(kind),1000)}
+function manualTrick(name){$('trick').textContent=name.toUpperCase();$('explain').textContent=lang==='es'?'Reto preparado. Completa el gesto para aterrizarlo.':'Challenge ready. Complete the gesture to land it.';$('sensorstatus').textContent=lang==='es'?'RETO PREPARADO':'CHALLENGE READY';$('meterbar').style.width='0%';animateStage('flip','TRICK');armed=true;if(failTimer)clearTimeout(failTimer);failTimer=setTimeout(()=>{if(armed)simulateFail()},9000)}
+function simulateLand(){if(!armed){$('explain').textContent=lang==='es'?'Primero elige un truco.':'Choose a trick first.';return}armed=false;if(failTimer)clearTimeout(failTimer);landed++;streak++;$('trick').textContent=lang==='es'?'¡ATERRIZADO!':'LANDED!';$('explain').textContent=lang==='es'?'¡Buen aterrizaje! +1 truco':'Clean landing! +1 trick';$('sensorstatus').textContent=lang==='es'?'TRUCO COMPLETADO':'TRICK COMPLETED';$('meterbar').style.width='100%';animateStage('land','LANDED');updateStats()}
+function simulateFail(){if(!armed){$('explain').textContent=lang==='es'?'Elige un truco antes de fallar.':'Pick a trick before simulating a fail.';return}armed=false;if(failTimer)clearTimeout(failTimer);streak=0;$('trick').textContent=lang==='es'?'¡FALLASTE!':'BAILED!';$('explain').textContent=lang==='es'?'No pasa nada. Inténtalo otra vez.':'No worries. Try again.';$('sensorstatus').textContent=lang==='es'?'INTENTO FALLIDO · 0 PUNTOS':'TRY FAILED · 0 POINTS';$('meterbar').style.width='0%';animateStage('fail','BAIL');updateStats()}
+
+function randomTrick(){manualTrick(tricks[Math.floor(Math.random()*tricks.length)])}
+function resetGame(){landed=0;streak=0;armed=false;if(failTimer)clearTimeout(failTimer);$('trick').textContent=lang==='es'?'¿LISTO?':'READY?';$('explain').textContent=lang==='es'?'Sesión reiniciada.':'Session reset.';$('meterbar').style.width='0%';$('stageLabel').textContent='READY';updateStats()}
+function buildTricks(){const list=$('trickList');tricks.forEach(t=>{const b=document.createElement('button');b.textContent=t.toUpperCase();b.onclick=()=>{$('setResult').textContent=t.toUpperCase();$('trick').textContent=t.toUpperCase();show('play')};list.appendChild(b)})}
+function localPoint(){if(player===1)p1++;else p2++;$('p1').textContent=p1+' puntos';$('p2').textContent=p2+' puntos';player=player===1?2:1;$('turn').textContent=(lang==='es'?'Turno: jugador ':'Turn: Player ')+player}
+function wrap(a){while(a>180)a-=360;while(a< -180)a+=360;return a}
+function onOrientation(e){
+ const beta=typeof e.beta==='number'?e.beta:0, gamma=typeof e.gamma==='number'?e.gamma:0, alpha=typeof e.alpha==='number'?e.alpha:0;
+ if(!lastAngles){lastAngles={beta,gamma,alpha};return}
+ const db=wrap(beta-lastAngles.beta), dg=wrap(gamma-lastAngles.gamma), da=wrap(alpha-lastAngles.alpha);
+ lastAngles={beta,gamma,alpha};
+ const movement=Math.sqrt(db*db+dg*dg+(da*.35)*(da*.35));
+ rotation=Math.min(360,rotation+movement);
+ $('meterbar').style.width=Math.min(100,rotation/110*100)+'%';
+ if(movement>2.5&&!gestureStart)gestureStart=Date.now();
+ if(movement<1.2&&gestureStart&&Date.now()-gestureStart>180){
+   if(rotation>48&&Date.now()-lastTime>1800){
+     lastTime=Date.now();gestureStart=0;rotation=0;
+     if(armed)simulateLand();
+     else { $('sensorstatus').textContent=lang==='es'?'GIRO DETECTADO · ELIGE UN TRUCO':'ROTATION DETECTED · CHOOSE A TRICK'; }
+   }
+ }
+ if(gestureStart&&Date.now()-gestureStart>2200){gestureStart=0;rotation=0}
+}
+async function enableSensors(){
+ if(!('DeviceOrientationEvent'in window)){$('sensorstatus').textContent=lang==='es'?'Este navegador no ofrece orientación.':'Orientation sensor unavailable.';return}
+ try{
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw Error('Permission denied')}
+  window.removeEventListener('deviceorientation',onOrientation);lastAngles=null;rotation=0;
+  window.addEventListener('deviceorientation',onOrientation);
+  $('sensorstatus').textContent=lang==='es'?'SENSOR ACTIVO · TELÉFONO SUJETO':'SENSOR ACTIVE · PHONE SECURED';
+  $('sensorBtn').textContent=lang==='es'?'SENSOR ACTIVO':'SENSOR ACTIVE';
+ }catch(err){$('sensorstatus').textContent=(lang==='es'?'No se pudo activar: ':'Could not activate: ')+err.message}
+}
+$('sensorBtn').addEventListener('click',enableSensors);buildTricks();setLang('es');updateStance();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script>
+</body></html>

@@ -1,0 +1,25 @@
+{
+  "name": "Skate It!",
+  "short_name": "Skate It!",
+  "description": "Juego de skate retro para practicar trucos.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#332a22",
+  "theme_color": "#d9b985",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
