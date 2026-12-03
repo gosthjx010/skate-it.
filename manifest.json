@@ -1,25 +1,21 @@
 {
-  "name": "Skate It!",
-  "short_name": "Skate It!",
-  "description": "Juego de skate retro para practicar trucos.",
-  "start_url": "./",
-  "scope": "./",
+  "name": "Skate-It! Android v1.3",
+  "short_name": "Skate-It",
+  "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#332a22",
+  "background_color": "#d9b985",
   "theme_color": "#d9b985",
+  "description": "Juego de skate con trucos, sensor experimental, puntuación, multiplicadores y pantalla completa.",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }
